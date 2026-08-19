@@ -12,6 +12,7 @@ contract MockERC20 is ERC20 {
         _mint(to, amount);
     }
 }
+
 contract CollateralToken is ERC20 {
     constructor() ERC20("Collateral Token", "CTOK") {}
 
@@ -35,11 +36,9 @@ contract SimpleLendingPoolTest is Test {
         token.mint(user, 1000 ether);
         token.mint(user2, 1000 ether);
         token.mint(user3, 1000 ether);
-        simpleLendingPool = new SimpleLendingPool(
-            address(token),
-            address(collateralToken)
-        );
+        simpleLendingPool = new SimpleLendingPool(address(token), address(collateralToken));
     }
+
     function _seedLiquidity(uint256 amount) internal {
         vm.startPrank(user2);
         token.approve(address(simpleLendingPool), amount);
@@ -60,6 +59,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(token.balanceOf(address(simpleLendingPool)), 2);
         vm.stopPrank();
     }
+
     function test_Deposit_RevertOnZeroAmount() public {
         vm.startPrank(user);
         token.approve(address(simpleLendingPool), 2);
@@ -67,12 +67,14 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.deposit(0);
         vm.stopPrank();
     }
+
     function test_Deposit_RevertWithoutApproval() public {
         vm.startPrank(user);
         vm.expectRevert();
         simpleLendingPool.deposit(2);
         vm.stopPrank();
     }
+
     function test_Deposit_UpdatesUserShares() public {
         vm.startPrank(user);
         token.approve(address(simpleLendingPool), 2);
@@ -80,6 +82,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.depositions(user), 2);
         vm.stopPrank();
     }
+
     function test_Deposit_TransfersTokensToPool() public {
         vm.startPrank(user);
         token.approve(address(simpleLendingPool), 2);
@@ -87,6 +90,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(token.balanceOf(address(simpleLendingPool)), 2);
         vm.stopPrank();
     }
+
     function test_Deposit_NoInterestWithoutBorrower() public {
         uint256 amount = 100 ether;
         vm.startPrank(user);
@@ -118,6 +122,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(token.balanceOf(address(simpleLendingPool)), 0);
         vm.stopPrank();
     }
+
     function test_Withdraw_RevertOnZeroAmount() public {
         vm.startPrank(user);
         vm.expectRevert();
@@ -140,6 +145,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.depositions(user), 0);
         vm.stopPrank();
     }
+
     function test_Withdraw_TransfersTokensToUser() public {
         vm.startPrank(user);
         token.approve(address(simpleLendingPool), 2);
@@ -149,6 +155,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(token.balanceOf(user), 1000 ether);
         vm.stopPrank();
     }
+
     function test_Withdraw_NoInterestWithoutBorrowers() public {
         uint256 depositAmount = 100 ether;
         uint256 withdrawAmount = 50 ether;
@@ -159,10 +166,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.withdraw(withdrawAmount);
         vm.stopPrank();
         assertEq(simpleLendingPool.supplyIndex(), 1e18);
-        assertEq(
-            simpleLendingPool.depositions(user),
-            depositAmount - withdrawAmount
-        );
+        assertEq(simpleLendingPool.depositions(user), depositAmount - withdrawAmount);
         assertEq(token.balanceOf(address(simpleLendingPool)), 50 ether);
     }
 
@@ -177,6 +181,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.collateralBalances(user), 10);
         vm.stopPrank();
     }
+
     function test_Borrow_Success() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -187,12 +192,14 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.borrowBalances(user), 4);
         vm.stopPrank();
     }
+
     function test_DepositCollateral_RevertOnZeroAmount() public {
         vm.startPrank(user);
         vm.expectRevert();
         simpleLendingPool.depositCollateral(0);
         vm.stopPrank();
     }
+
     function test_Borrow_RevertOnZeroAmount() public {
         simpleLendingPool.setPrice(1e18);
         vm.startPrank(user);
@@ -202,6 +209,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.borrow(0);
         vm.stopPrank();
     }
+
     function test_Borrow_RevertWithNoCollateral() public {
         simpleLendingPool.setPrice(1e18);
         vm.startPrank(user);
@@ -209,6 +217,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.borrow(4);
         vm.stopPrank();
     }
+
     function test_Borrow_RevertExceedsLTV() public {
         simpleLendingPool.setPrice(1e18);
         vm.startPrank(user);
@@ -218,6 +227,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.borrow(10);
         vm.stopPrank();
     }
+
     function test_Borrow_RevertExceedsLTV_WithExistingDebt() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -248,6 +258,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.borrowBalances(user), 2);
         vm.stopPrank();
     }
+
     function test_Repay_Success_Full() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -262,6 +273,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.borrowBalances(user), 0);
         vm.stopPrank();
     }
+
     function test_Repay_RevertOnZeroAmount() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -274,6 +286,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.repay(0);
         vm.stopPrank();
     }
+
     function test_Repay_RevertNoBalance() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -288,6 +301,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.repay(4);
         vm.stopPrank();
     }
+
     function test_Repay_RevertOverpay() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -320,6 +334,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.collateralBalances(user), 0);
         vm.stopPrank();
     }
+
     function test_WithdrawCollateral_Success_PartialWithDebt() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -336,6 +351,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.borrowBalances(user), 2);
         vm.stopPrank();
     }
+
     function test_WithdrawCollateral_RevertExceedsDeposited() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -349,6 +365,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.withdrawCollateral(12);
         vm.stopPrank();
     }
+
     function test_WithdrawCollateral_RevertBreaksLTV() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -362,6 +379,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.withdrawCollateral(8);
         vm.stopPrank();
     }
+
     function test_WithdrawCollateral_RevertOnZeroAmount() public {
         simpleLendingPool.setPrice(1e18);
         _seedLiquidity(1000 ether);
@@ -393,25 +411,16 @@ contract SimpleLendingPoolTest is Test {
         vm.startPrank(user3);
         token.approve(address(simpleLendingPool), currentDebt);
         uint256 liquidatorCollateralBefore = collateralToken.balanceOf(user3);
-        uint256 seizeValue = (currentDebt *
-            (1e18 + simpleLendingPool.LIQUIDATION_BONUS())) / 1e18;
-        uint256 expectedSeize = (seizeValue * 1e18) /
-            simpleLendingPool.collateralPrice();
+        uint256 seizeValue = (currentDebt * (1e18 + simpleLendingPool.LIQUIDATION_BONUS())) / 1e18;
+        uint256 expectedSeize = (seizeValue * 1e18) / simpleLendingPool.collateralPrice();
         vm.expectEmit(true, true, false, true);
-        emit SimpleLendingPool.Liquidated(
-            user,
-            user3,
-            currentDebt,
-            expectedSeize
-        );
+        emit SimpleLendingPool.Liquidated(user, user3, currentDebt, expectedSeize);
         simpleLendingPool.liquidate(user, currentDebt);
         vm.stopPrank();
         assertEq(simpleLendingPool.debtOf(user), 0);
-        assertEq(
-            collateralToken.balanceOf(user3),
-            liquidatorCollateralBefore + expectedSeize
-        );
+        assertEq(collateralToken.balanceOf(user3), liquidatorCollateralBefore + expectedSeize);
     }
+
     function test_Liquidate_RevertOnZeroAmount() public {
         _seedLiquidity(1000 ether);
         simpleLendingPool.setPrice(1e18);
@@ -428,6 +437,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.liquidate(user, 0);
         vm.stopPrank();
     }
+
     function test_Liquidate_RevertPositionHealthy() public {
         _seedLiquidity(1000 ether);
         simpleLendingPool.setPrice(1e18);
@@ -442,6 +452,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.liquidate(user, 7);
         vm.stopPrank();
     }
+
     function test_Liquidate_RevertNoBalance() public {
         _seedLiquidity(1000 ether);
         simpleLendingPool.setPrice(1e18);
@@ -458,6 +469,7 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.liquidate(user, 7);
         vm.stopPrank();
     }
+
     function test_Liquidate_RevertDebtMismatch() public {
         _seedLiquidity(1000 ether);
         simpleLendingPool.setPrice(1e18);
@@ -490,6 +502,7 @@ contract SimpleLendingPoolTest is Test {
         assertEq(simpleLendingPool.depositions(user), 0);
         assertEq(token.balanceOf(address(simpleLendingPool)), 0);
     }
+
     function testFuzz_Revert_NoBorrowersInsolvent(uint256 amount) public {
         amount = bound(amount, 1 ether, 1000 ether);
         vm.startPrank(user);
@@ -501,11 +514,8 @@ contract SimpleLendingPoolTest is Test {
         simpleLendingPool.withdraw(fullBalance);
         vm.stopPrank();
     }
-    function testFuzz_Borrow_NeverExceedsLTV(
-        uint256 collateralAmt,
-        uint256 price,
-        uint256 borrowAmt
-    ) public {
+
+    function testFuzz_Borrow_NeverExceedsLTV(uint256 collateralAmt, uint256 price, uint256 borrowAmt) public {
         collateralAmt = bound(collateralAmt, 1, 1000 ether);
         price = bound(price, 1e15, 1000e18);
         borrowAmt = bound(borrowAmt, 1, 1000 ether);
@@ -516,8 +526,7 @@ contract SimpleLendingPoolTest is Test {
         vm.startPrank(user);
         collateralToken.approve(address(simpleLendingPool), collateralAmt);
         simpleLendingPool.depositCollateral(collateralAmt);
-        uint256 maxBorrow = (collateralAmt * price * simpleLendingPool.LTV()) /
-            (1e18 * 1e18);
+        uint256 maxBorrow = (collateralAmt * price * simpleLendingPool.LTV()) / (1e18 * 1e18);
         if (borrowAmt > maxBorrow) {
             vm.expectRevert();
             simpleLendingPool.borrow(borrowAmt);
@@ -528,6 +537,7 @@ contract SimpleLendingPoolTest is Test {
 
         vm.stopPrank();
     }
+
     function testFuzz_WithdrawCollateral_NeverBreaksLTV(
         uint256 collateralAmt,
         uint256 price,
@@ -547,8 +557,7 @@ contract SimpleLendingPoolTest is Test {
         vm.startPrank(user);
         collateralToken.approve(address(simpleLendingPool), collateralAmt);
         simpleLendingPool.depositCollateral(collateralAmt);
-        uint256 maxBorrow = (collateralAmt * price * simpleLendingPool.LTV()) /
-            (1e18 * 1e18);
+        uint256 maxBorrow = (collateralAmt * price * simpleLendingPool.LTV()) / (1e18 * 1e18);
 
         if (borrowAmt > maxBorrow) {
             vm.expectRevert();
@@ -573,20 +582,15 @@ contract SimpleLendingPoolTest is Test {
         } else {
             uint256 remaining = collateralBefore - withdrawCollateralAmt;
             uint256 remainingValue = (remaining * price) / 1e18;
-            uint256 maxDebtSupported = (remainingValue *
-                simpleLendingPool.LTV()) / 1e18;
+            uint256 maxDebtSupported = (remainingValue * simpleLendingPool.LTV()) / 1e18;
             if (currentDebt > maxDebtSupported) {
                 vm.expectRevert();
                 simpleLendingPool.withdrawCollateral(withdrawCollateralAmt);
             } else {
                 simpleLendingPool.withdrawCollateral(withdrawCollateralAmt);
                 uint256 finalDebt = simpleLendingPool.borrowBalances(user);
-                uint256 finalCollateralValue = (simpleLendingPool
-                    .collateralBalances(user) * price) / 1e18;
-                assertLe(
-                    finalDebt,
-                    (finalCollateralValue * simpleLendingPool.LTV()) / 1e18
-                );
+                uint256 finalCollateralValue = (simpleLendingPool.collateralBalances(user) * price) / 1e18;
+                assertLe(finalDebt, (finalCollateralValue * simpleLendingPool.LTV()) / 1e18);
             }
         }
     }
