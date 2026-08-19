@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity ^0.8.13;
 
-import {Script} from "forge-std/Script.sol";
+import {Script, console} from "forge-std/Script.sol";
 import {SimpleLendingPool} from "../src/SimpleLendingPool.sol";
 import {ERC20} from "@openzeppelin/contracts/token/ERC20/ERC20.sol";
-
 
 contract MockERC20 is ERC20 {
     constructor() ERC20("Mock Token", "MOCK") {}
@@ -13,6 +12,7 @@ contract MockERC20 is ERC20 {
         _mint(to, amount);
     }
 }
+
 contract CollateralToken is ERC20 {
     constructor() ERC20("Collateral Token", "CTOK") {}
 
@@ -25,15 +25,22 @@ contract SimpleLendingPoolScript is Script {
     SimpleLendingPool public simpleLendingPool;
     MockERC20 public token;
     CollateralToken public collateralToken;
-    address public user = address(1);
 
     function run() public {
         vm.startBroadcast();
+
         token = new MockERC20();
         collateralToken = new CollateralToken();
-        token.mint(user, 1000 ether);
-        simpleLendingPool = new SimpleLendingPool(address(token),address(collateralToken));
+        simpleLendingPool = new SimpleLendingPool(address(token), address(collateralToken));
+
+        token.mint(msg.sender, 10_000 ether);
+        collateralToken.mint(msg.sender, 10_000 ether);
+        simpleLendingPool.setPrice(1e18);
 
         vm.stopBroadcast();
+
+        console.log("MockERC20 (borrow token):", address(token));
+        console.log("CollateralToken:", address(collateralToken));
+        console.log("SimpleLendingPool:", address(simpleLendingPool));
     }
 }

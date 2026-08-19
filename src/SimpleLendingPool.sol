@@ -13,12 +13,12 @@ contract SimpleLendingPool {
     uint256 public collateralPrice;
     uint256 public constant LTV = 70e16;
     uint256 public constant WAD = 1e18;
-    uint256 public constant seconds_Per_Year = 365 days;
+    uint256 public constant SECONDS_PER_YEAR = 365 days;
     uint256 public supplyIndex = WAD;
     uint256 public borrowIndex = WAD;
     uint256 public lastUpdatedTime;
-    uint256 public constant Supply_Rate = 5e16;
-    uint256 public constant Borrow_Rate = 8e16;
+    uint256 public constant SUPPLY_RATE = 5e16;
+    uint256 public constant BORROW_RATE = 8e16;
     uint256 public totalSupplyShares;
     uint256 public totalBorrowShares;
     uint256 public constant LIQUIDATION_THRESHOLD = 80e16;
@@ -60,8 +60,8 @@ contract SimpleLendingPool {
         }
         uint256 totalBorrowed = (totalBorrowShares * borrowIndex) / WAD;
         uint256 totalSupplied = (totalSupplyShares * supplyIndex) / WAD;
-        uint256 borrowInterestFactor = (Borrow_Rate * elapsed) /
-            seconds_Per_Year;
+        uint256 borrowInterestFactor = (BORROW_RATE * elapsed) /
+            SECONDS_PER_YEAR;
         borrowIndex += (borrowIndex * borrowInterestFactor) / WAD;
         if (totalSupplied > 0) {
             uint256 utilization = (totalBorrowed * WAD) / totalSupplied;
@@ -100,7 +100,7 @@ contract SimpleLendingPool {
         uint256 currentIndex = supplyIndex;
         uint256 elapsed = block.timestamp - lastUpdatedTime;
         if (elapsed > 0) {
-            uint256 interestFactor = (Supply_Rate * elapsed) / seconds_Per_Year;
+            uint256 interestFactor = (SUPPLY_RATE * elapsed) / SECONDS_PER_YEAR;
             currentIndex += (currentIndex * interestFactor) / WAD;
         }
         return (depositions[user] * currentIndex) / WAD;
@@ -177,8 +177,8 @@ contract SimpleLendingPool {
         uint256 currentIndex = borrowIndex;
         uint256 elapsed = block.timestamp - lastUpdatedTime;
         if (elapsed > 0) {
-            uint256 borrowInterestFactor = (Borrow_Rate * elapsed) /
-                seconds_Per_Year;
+            uint256 borrowInterestFactor = (BORROW_RATE * elapsed) /
+                SECONDS_PER_YEAR;
             currentIndex += (currentIndex * borrowInterestFactor) / WAD;
         }
         return (borrowBalances[user] * currentIndex) / WAD;
