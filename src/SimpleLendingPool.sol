@@ -6,8 +6,8 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 
 contract SimpleLendingPool {
     using SafeERC20 for IERC20;
-    IERC20 public token;
-    IERC20 public collateralToken;
+    IERC20 public immutable token;
+    IERC20 public immutable collateralToken;
     uint256 public collateralPrice;
     uint256 public constant LTV = 70e16;
     uint256 public constant WAD = 1e18;
@@ -108,8 +108,8 @@ contract SimpleLendingPool {
         return (depositions[user] * currentIndex) / WAD;
     }
 
-    function setPrice(uint256 _price) external {
-        collateralPrice = _price;
+    function setPrice(uint256 price) external {
+        collateralPrice = price;
     }
 
     function depositCollateral(uint256 amount) external {
