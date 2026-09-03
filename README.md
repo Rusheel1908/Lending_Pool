@@ -99,7 +99,6 @@ Run the suite:
 ```bash
 forge test -vvv
 ```
-
 ---
 
 ## What I'd build next
@@ -108,6 +107,30 @@ forge test -vvv
 2. **Reserve fund** — divert a portion of borrower interest into a protocol-owned buffer to absorb bad debt from extreme price moves, reducing direct exposure for depositors.
 3. **Chainlink price feed integration**, replacing `setPrice()`, with staleness and deviation checks.
 4. **Utilization-based rate curve** — a more realistic rate model (base rate + slope, with a steeper "kink" at high utilization) rather than a flat linear relationship to utilization.
+
+---
+
+## Static Analysis
+
+Ran Slither against the full codebase — 33 findings across 6 contracts (including
+OpenZeppelin dependencies).
+
+**Fixed:**
+- `token` and `collateralToken` marked `immutable` (set once in constructor, never
+  reassigned) — saves gas on every read.
+- `setPrice`'s `_price` parameter renamed to follow mixedCase convention.
+
+**Reviewed, not changed:**
+- `divide-before-multiply` (9 instances) — flagged in interest/utilization math.
+  Reviewed each at WAD (1e18) scale; rounding loss from division-before-multiplication
+  is negligible at this precision and reordering risks introducing overflow instead.
+- `incorrect-equality` / `timestamp` detectors — flagging intentional exact-value
+  checks (e.g. `currentDebt == 0`, `elapsed == 0`) on non-manipulable values, not
+  exploitable comparison surfaces.
+- `assembly`, `pragma`, `solc-version` findings — all in OpenZeppelin's vendored
+  library code, out of scope for this project's own contracts.
+
+Full raw output available on request / in commit history.
 
 ---
 
