@@ -6,6 +6,17 @@ This project was built independently, with an AI assistant used strictly in a **
 
 ---
 
+## Deployment
+
+**Sepolia Testnet (verified):**
+- SimpleLendingPool : [`0x7e3E874d17056F9ba91F8f25227CFe0b5c620f24`](https://sepolia.etherscan.io/address/0x7e3e874d17056f9ba91f8f25227cfe0b5c620f24)
+- Mock borrow token (MockERC20): [`0x3beDb684D5231cD90BBbabFb3e4BF4Cb1D9E4031`](https://sepolia.etherscan.io/address/0x3bedb684d5231cd90bbbabfb3e4bf4cb1d9e4031)
+- Collateral token: [`0xB2FaDEf887079EA7a849E3ffFDF71e45Dd068bd7`](https://sepolia.etherscan.io/address/0xb2fadef887079ea7a849e3fffdf71e45dd068bd7)
+
+All contracts verified on Etherscan — source code is publicly readable.
+
+---
+
 ## What this contract does
 
 Lenders deposit an ERC20 asset into a shared pool and earn interest. Borrowers lock a separate ERC20 as collateral and borrow against it, up to a loan-to-value (LTV) limit. If a borrower's position becomes undercollateralized — because of a price move — any third party can liquidate it: repay the debt and receive the borrower's collateral plus a bonus.
