@@ -526,7 +526,7 @@ contract SimpleLendingPoolTest is Test {
         vm.startPrank(user);
         collateralToken.approve(address(simpleLendingPool), collateralAmt);
         simpleLendingPool.depositCollateral(collateralAmt);
-        uint256 maxBorrow = (collateralAmt * price * simpleLendingPool.LTV()) / (1e18 * 1e18);
+        uint256 maxBorrow = (collateralAmt * price * simpleLendingPool.LTV()) /( 1e18 * 1e18);
         if (borrowAmt > maxBorrow) {
             vm.expectRevert();
             simpleLendingPool.borrow(borrowAmt);
